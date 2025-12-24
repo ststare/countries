@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stella GeoSkill Certification | Проверка знаний</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2942/2942001.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- 1. GLOBAL VARIABLES & RESET --- */
+        :root {
+            --primary: #0056D2; /* EF Style Blue */
+            --primary-dark: #003F9A;
+            --text-main: #1C1C1E;
+            --text-light: #52525B;
+            --bg-body: #F4F5F7;
+            --bg-white: #FFFFFF;
+            --success: #10B981;
+            --error: #EF4444;
+            --border: #E4E4E7;
+            --radius: 12px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        * { box-sizing: border-box; outline: none; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 { margin: 0; font-weight: 700; color: #111; }
+        p { margin-bottom: 1rem; color: var(--text-light); }
+
+        .hidden { display: none !important; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+        /* --- UI COMPONENTS --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            padding: 14px 32px;
+            border-radius: 50px; /* Pill shape like EF */
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn:hover:not(:disabled) { background-color: var(--primary-dark); transform: translateY(-1px); }
+        .btn:disabled { background-color: #A1A1AA; cursor: not-allowed; }
+        .btn-outline { background: transparent; border: 2px solid var(--text-main); color: var(--text-main); }
+        .btn-outline:hover { background: var(--text-main); color: white; }
+
+        /* --- 2. LANDING & REGISTRATION PAGE --- */
+        #landing-view {
+            display: flex;
+            min-height: 100vh;
+            background: white;
+        }
+
+        .landing-left {
+            flex: 1;
+            background-color: #002045; /* Dark Navy */
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .landing-left::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, rgba(0,0,0,0.2), transparent);
+        }
+
+        .landing-content { position: relative; z-index: 2; max-width: 500px; }
+        .landing-content h1 { font-size: 3rem; margin-bottom: 1.5rem; color: white; line-height: 1.1; }
+        .landing-content p { color: #d1d5db; font-size: 1.1rem; margin-bottom: 2rem; }
+
+        .benefit-row { display: flex; gap: 15px; margin-bottom: 15px; align-items: center; }
+        .check-icon { color: var(--success); font-weight: bold; font-size: 1.2rem; }
+
+        .landing-right {
+            flex: 0.8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .reg-form {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+        }
+
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.2s;
+        }
+        .form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 86, 210, 0.1); }
+
+        /* --- 3. DASHBOARD (COUNTRY SELECTION) --- */
+        .navbar {
+            background: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-weight: 800; font-size: 1.5rem; color: var(--primary); letter-spacing: -1px; }
+        .user-badge { font-size: 0.9rem; font-weight: 500; background: #EEF2FF; padding: 6px 12px; border-radius: 20px; color: var(--primary); }
+
+        .hero-section { text-align: center; margin-bottom: 3rem; padding: 2rem 0; }
+        .hero-section h2 { font-size: 2.5rem; margin-bottom: 1rem; }
+
+        .countries-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding-bottom: 4rem;
+        }
+
+        .country-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+        .country-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); border-color: var(--primary); }
+        .card-img { height: 200px; width: 100%; object-fit: cover; }
+        .card-body { padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; }
+        .card-title { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .card-desc { font-size: 0.95rem; color: var(--text-light); margin-bottom: 1.5rem; flex-grow: 1; }
+        .card-meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: #888; border-top: 1px solid #eee; padding-top: 1rem; }
+
+        /* --- 4. PRE-TEST INSTRUCTION --- */
+        .instruction-card {
+            background: white;
+            border-radius: 16px;
+            padding: 3rem;
+            max-width: 800px;
+            margin: 2rem auto;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        .rules-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
+            margin: 2rem 0;
+            text-align: left;
+        }
+        .rule-item { background: #f9fafb; padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--primary); }
+        .rule-item h4 { margin-bottom: 0.5rem; }
+
+        /* --- 5. TEST INTERFACE --- */
+        .test-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        /* Статья */
+        .article-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        .article-header { margin-bottom: 2rem; border-bottom: 1px solid #eee; padding-bottom: 1rem; }
+        .info-span { padding: 2px 4px; border-radius: 4px; transition: background 0.5s; }
+        .info-span.highlighted { background-color: #FEF3C7; color: #92400E; }
+
+        /* Вопросы */
+        .quiz-wrapper {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            border-top: 5px solid var(--primary);
+            box-shadow: var(--shadow);
+        }
+        .question-card { margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed #eee; }
+        .question-text { font-weight: 600; font-size: 1.1rem; margin-bottom: 1rem; display: flex; gap: 10px; }
+        .q-num { color: var(--primary); }
+
+        .options-group { display: flex; flex-direction: column; gap: 10px; }
+        .radio-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .radio-label:hover { background-color: #F8FAFC; border-color: #cbd5e1; }
+        .radio-label input { margin-right: 12px; transform: scale(1.2); }
+
+        /* Состояния ответа */
+        .correct { border: 2px solid var(--success); background-color: rgba(16, 185, 129, 0.05); }
+        .wrong { border: 2px solid var(--error); background-color: rgba(239, 68, 68, 0.05); }
+
+        .feedback-msg {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .goto-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-bottom: 1px dotted var(--primary);
+        }
+        .instr-hero-img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow);
+    }
+        /* Адаптив для мобильных */
+        @media (max-width: 768px) {
+            #landing-view { flex-direction: column; }
+            .landing-left { padding: 2rem; }
+            .rules-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="landing-view">
+        <div class="landing-left">
+            <div class="landing-content">
+                <h1>Европейский<br>Географический<br>Стандарт</h1>
+                <p>Пройдите профессиональную сертификацию знаний географии и культуры Европы. Получите детализированный отчет о результатах.</p>
+                <div class="benefit-row"><span class="check-icon">✓</span> <span>Официальный стандарт тестирования</span></div>
+                <div class="benefit-row"><span class="check-icon">✓</span> <span>Мгновенный результат</span></div>
+                <div class="benefit-row"><span class="check-icon">✓</span> <span>Аналитика ошибок</span></div>
+            </div>
+        </div>
+        <div class="landing-right">
+            <div class="reg-form">
+                <h2 style="margin-bottom: 2rem;">Регистрация участника</h2>
+                <div class="form-group">
+                    <label>Имя</label>
+                    <input type="text" id="fname" placeholder="Введите ваше имя">
+                </div>
+                <div class="form-group">
+                    <label>Фамилия</label>
+                    <input type="text" id="lname" placeholder="Введите вашу фамилию">
+                </div>
+                <button id="reg-btn" class="btn" style="width: 100%;" disabled>Начать сертификацию</button>
+                <p style="font-size: 0.8rem; margin-top: 1rem; text-align: center;">Нажимая кнопку, вы соглашаетесь с правилами обработки данных.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="hub-view" class="hidden">
+        <nav class="navbar">
+            <div class="container nav-content">
+                <div class="logo">GeoSkill<span style="color:#111">.EU</span></div>
+                <div class="user-badge" id="user-display">Гость</div>
+            </div>
+        </nav>
+
+        <div class="container">
+            <div class="hero-section">
+                <h2>Выберите направление тестирования</h2>
+                <p>Доступно 3 модуля. Выберите страну для начала обучения и экзамена.</p>
+            </div>
+
+            <div class="countries-grid">
+                <div class="country-card" onclick="startPreTest('greece')">
+                    <img src="https://images.unsplash.com/photo-1603565816030-6b389eeb23cb?q=80&w=1000&auto=format&fit=crop" class="card-img" alt="Greece">
+                    <div class="card-body">
+                        <div class="card-title">Греция</div>
+                        <div class="card-desc">Изучите колыбель западной цивилизации, античную культуру и современную экономику Балкан.</div>
+                        <div class="card-meta">
+                            <span>⏱ 15 мин</span>
+                            <span>✎ 10 Вопросов</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="country-card" onclick="startPreTest('spain')">
+                    <img src="https://images.unsplash.com/photo-1543783207-ec64e4d95325?q=80&w=1000&auto=format&fit=crop" class="card-img" alt="Spain">
+                    <div class="card-body">
+                        <div class="card-title">Испания</div>
+                        <div class="card-desc">Погрузитесь в историю Пиренейского полуострова, монархию и культурные ценности Испании.</div>
+                        <div class="card-meta">
+                            <span>⏱ 15 мин</span>
+                            <span>✎ 10 Вопросов</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="country-card" onclick="startPreTest('ireland')">
+                    <img src="https://www.sykescottages.co.uk/inspiration/wp-content/uploads/best-things-to-do-in-Ireland-.jpg" class="card-img" alt="Ireland">
+                    <div class="card-body">
+                        <div class="card-title">Ирландия</div>
+                        <div class="card-desc">Изумрудный остров, кельтские традиции и современная экономика Северной Европы.</div>
+                        <div class="card-meta">
+                            <span>⏱ 15 мин</span>
+                            <span>✎ 10 Вопросов</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="instruction-view" class="hidden">
+        <nav class="navbar">
+            <div class="container nav-content">
+                <div class="logo">GeoSkill<span style="color:#111">.EU</span></div>
+                <button onclick="goHome()" class="btn-outline" style="padding: 8px 16px; border-radius: 6px;">Выйти</button>
+            </div>
+        </nav>
+        <div class="container">
+
+            <div class="instruction-card">
+                <h2>Инструкция перед началом</h2>
+                <p>Пожалуйста, внимательно ознакомьтесь с правилами прохождения модуля.</p>
+
+                <div class="rules-grid">
+                    <div class="rule-item">
+                        <h4>1. Изучение</h4>
+                        <p style="font-size: 0.9rem; margin:0">Вам будет представлен подробный материал о стране. Внимательно прочитайте факты, цифры и даты.</p>
+                    </div>
+                    <div class="rule-item">
+                        <h4>2. Тестирование</h4>
+                        <p style="font-size: 0.9rem; margin:0">Ниже текста находятся 10 вопросов. Отвечать можно в свободном порядке.</p>
+                    </div>
+                    <div class="rule-item">
+                        <h4>3. Результат</h4>
+                        <p style="font-size: 0.9rem; margin:0">Система автоматически проверит ответы и укажет на ошибки в тексте. Файл с оценкой скачается автоматически.</p>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="startExam()">НАЧАТЬ МОДУЛЬ</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="exam-view" class="hidden">
+        <nav class="navbar" style="position: sticky; top:0; z-index: 100;">
+            <div class="container nav-content">
+                <div class="logo" id="exam-title-display">Греция</div>
+                <button onclick="finishTest()" class="btn" style="font-size: 0.9rem; padding: 10px 24px;">ЗАВЕРШИТЬ ТЕСТ</button>
+            </div>
+        </nav>
+
+        <div class="container test-layout">
+            <div class="article-container">
+                <div class="article-header">
+                    <img id="instruction-image" src="https://internationalliving.com/_next/image/?url=https%3A%2F%2Fimages.ctfassets.net%2Fwv75stsetqy3%2F18jOEJrhKM7WA81nkCKZV8%2F6f70df258ed1233d5c3a8e3f01298b06%2FGreece.jpg%3Fq%3D60%26fit%3Dfill%26fm%3Dwebp&w=3840&q=60" alt="Country" class="instr-hero-img">
+                    <h3>Справочный материал</h3>
+                    <p>Используйте этот текст для поиска ответов.</p>
+                </div>
+                <div id="article-content">
+                    </div>
+            </div>
+
+            <div class="quiz-wrapper">
+                <h3 style="margin-bottom: 2rem;">Вопросы к тексту</h3>
+                <div id="questions-list">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- БАЗА ДАННЫХ (Контент) ---
+        // Для примера полностью заполнена ГРЕЦИЯ (10 вопросов).
+        // Остальные страны имеют структуру, которую вам нужно заполнить аналогично.
+
+        const DB = {
+            greece: {
+                title: "Греция",
+                text: `
+                    <p><span id="g-1" class="info-span">Греция расположена в Южной Европе, занимая южную оконечность Балканского полуострова.</span> Страна омывается Эгейским, Ионическим и Средиземным морями. <span id="g-2" class="info-span">Общая площадь территории составляет 131 957 км².</span> Это страна с богатейшей историей, считающаяся колыбелью западной цивилизации.</p>
+
+                    <p>Политическое устройство страны менялось неоднократно. <span id="g-3" class="info-span">Современное независимое греческое государство было образовано в 1830 году</span> после национально-освободительной войны. Сегодня <span id="g-4" class="info-span">форма правления Греции — парламентская республика.</span> Главой государства является президент, но основные властные полномочия сосредоточены у премьер-министра.</p>
+
+                    <p><span id="g-5" class="info-span">Единственным государственным языком является греческий</span>, на котором говорит подавляющее большинство граждан. Согласно последней переписи, <span id="g-6" class="info-span">население страны составляет приблизительно 10.7 миллионов человек.</span> Этнический состав довольно однороден.</p>
+
+                    <p>Экономика страны базируется на нескольких ключевых секторах. <span id="g-7" class="info-span">Основным занятием населения и двигателем экономики является сфера услуг, в частности туризм, а также торговый флот.</span> Сельское хозяйство (производство оливок, вина, сыра) также играет важную роль. <span id="g-8" class="info-span">Столицей и крупнейшим городом является Афины</span> — один из древнейших городов мира.</p>
+
+                    <p><span id="g-9" class="info-span">Валовой внутренний продукт (ВВП) Греции составляет около 200-240 млрд долларов</span> в зависимости от года, что делает её важным экономическим игроком в регионе. Страна имеет тесные экономические связи с партнерами по Европейскому Союзу. <span id="g-10" class="info-span">Главными культурными ценностями являются наследие античной философии, демократии, театра и Олимпийских игр.</span></p>
+                `,
+                questions: [
+                    { id: 1, q: "В какой части света расположена Греция?", opts: ["Северная Европа", "Южная Европа", "Малая Азия", "Западная Европа"], correct: 1, anchor: "g-1" },
+                    { id: 2, q: "Какова площадь территории Греции?", opts: ["50 000 км²", "301 000 км²", "131 957 км²", "90 500 км²"], correct: 2, anchor: "g-2" },
+                    { id: 3, q: "В каком году образовано современное государство?", opts: ["1830 год", "1900 год", "1453 год", "2001 год"], correct: 0, anchor: "g-3" },
+                    { id: 4, q: "Какая форма правления в стране?", opts: ["Абсолютная монархия", "Парламентская республика", "Федерация", "Диктатура"], correct: 1, anchor: "g-4" },
+                    { id: 5, q: "Какой язык является государственным?", opts: ["Английский", "Греческий", "Турецкий", "Латынь"], correct: 1, anchor: "g-5" },
+                    { id: 6, q: "Какова численность населения?", opts: ["5 млн", "25 млн", "10.7 млн", "100 млн"], correct: 2, anchor: "g-6" },
+                    { id: 7, q: "Что является основным занятием и сектором экономики?", opts: ["Тяжелая промышленность", "Туризм и сфера услуг", "IT-технологии", "Добыча нефти"], correct: 1, anchor: "g-7" },
+                    { id: 8, q: "Назовите столицу Греции.", opts: ["Салоники", "Спарта", "Афины", "Ираклион"], correct: 2, anchor: "g-8" },
+                    { id: 9, q: "Какой примерный ВВП у страны?", opts: ["10 млрд $", "200-240 млрд $", "1 трлн $", "50 млрд $"], correct: 1, anchor: "g-9" },
+                    { id: 10, q: "Что относится к главным культурным ценностям?", opts: ["Готическая архитектура", "Рыцарские турниры", "Античная философия и демократия", "Изобретение пороха"], correct: 2, anchor: "g-10" }
+                ]
+            },
+            spain: {
+                title: "Испания",
+                text: `<p>Здесь должен быть текст про Испанию. <span id="s-1" class="info-span">Столица - Мадрид.</span></p>`,
+                questions: [
+                    { id: 1, q: "Столица Испании?", opts: ["Барселона", "Мадрид", "Севилья", "Валенсия"], correct: 1, anchor: "s-1" },
+                    { id: 2, q: "Вопрос 2", opts: ["А", "Б", "В", "Г"], correct: 0, anchor: "s-1" },
+                    // Добавьте еще 8 вопросов
+                ]
+            },
+            ireland: {
+                title: "Ирландия",
+                text: `<p>Здесь должен быть текст про Ирландию. <span id="i-1" class="info-span">Столица - Дублин.</span></p>`,
+                questions: [
+                    { id: 1, q: "Столица Ирландии?", opts: ["Корк", "Дублин", "Белфаст", "Голуэй"], correct: 1, anchor: "i-1" },
+                     // Добавьте еще 9 вопросов
+                ]
+            }
+        };
+
+        // --- ЛОГИКА ---
+        const state = {
+            fname: "",
+            lname: "",
+            country: null
+        };
+
+        // 1. REGISTRATION LOGIC
+        const fInput = document.getElementById('fname');
+        const lInput = document.getElementById('lname');
+        const regBtn = document.getElementById('reg-btn');
+
+        [fInput, lInput].forEach(inp => inp.addEventListener('input', () => {
+            regBtn.disabled = !(fInput.value.trim() && lInput.value.trim());
+        }));
+
+        regBtn.addEventListener('click', () => {
+            state.fname = fInput.value.trim();
+            state.lname = lInput.value.trim();
+            document.getElementById('user-display').innerText = `${state.fname} ${state.lname}`;
+            switchView('hub-view');
+        });
+
+        // 2. NAVIGATION
+        function switchView(viewId) {
+            ['landing-view', 'hub-view', 'instruction-view', 'exam-view'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function goHome() {
+            if(confirm("Вы уверены, что хотите выйти в меню? Прогресс будет утерян.")) {
+                switchView('hub-view');
+            }
+        }
+
+        // 3. START FLOW
+        function startPreTest(countryKey) {
+            state.country = countryKey;
+            switchView('instruction-view');
+        }
+
+        function startExam() {
+            const data = DB[state.country];
+            document.getElementById('exam-title-display').innerText = data.title;
+            document.getElementById('article-content').innerHTML = data.text;
+
+            const list = document.getElementById('questions-list');
+            list.innerHTML = '';
+
+            data.questions.forEach((q, idx) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'question-card';
+                qDiv.id = `q-card-${idx}`;
+
+                let optsHTML = '';
+                q.opts.forEach((opt, oIdx) => {
+                    optsHTML += `
+                        <label class="radio-label">
+                            <input type="radio" name="q${idx}" value="${oIdx}">
+                            ${opt}
+                        </label>
+                    `;
+                });
+
+                qDiv.innerHTML = `
+                    <div class="question-text"><span class="q-num">${idx+1}.</span> ${q.q}</div>
+                    <div class="options-group">${optsHTML}</div>
+                    <div class="feedback-msg" id="feed-${idx}"></div>
+                `;
+                list.appendChild(qDiv);
+            });
+
+            switchView('exam-view');
+        }
+
+        // 4. CHECK & SCROLL LOGIC
+        window.scrollToAnchor = function(id) {
+            const el = document.getElementById(id);
+            if(el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.add('highlighted');
+                setTimeout(() => el.classList.remove('highlighted'), 2500);
+            }
+        };
+
+        function finishTest() {
+            const data = DB[state.country];
+            let score = 0;
+            let fileContent = `ОТЧЕТ О СЕРТИФИКАЦИИ GeoSkill\n`;
+            fileContent += `Студент: ${state.fname} ${state.lname}\n`;
+            fileContent += `Модуль: ${data.title}\nДата: ${new Date().toLocaleString()}\n\n`;
+            fileContent += `--------------------------------\nДЕТАЛИЗАЦИЯ ОТВЕТОВ:\n--------------------------------\n`;
+
+            data.questions.forEach((q, idx) => {
+                const card = document.getElementById(`q-card-${idx}`);
+                const selected = card.querySelector(`input[name="q${idx}"]:checked`);
+                const feed = document.getElementById(`feed-${idx}`);
+                const labels = card.querySelectorAll('.radio-label');
+
+                // Reset styles
+                labels.forEach(l => { l.classList.remove('correct', 'wrong'); });
+
+                let userVal = -1;
+                let userText = "Нет ответа";
+
+                if(selected) {
+                    userVal = parseInt(selected.value);
+                    userText = q.opts[userVal];
+                }
+
+                if(userVal === q.correct) {
+                    score++;
+                    if(selected) selected.closest('label').classList.add('correct');
+                    feed.innerHTML = `<span style="color:var(--success)">✓ Верно</span>`;
+                    fileContent += `${idx+1}. ${q.q}\n   [+] Ваш ответ: ${userText} (Верно)\n\n`;
+                } else {
+                    if(selected) selected.closest('label').classList.add('wrong');
+
+                    // Highlight correct one
+                    const correctInput = card.querySelector(`input[value="${q.correct}"]`);
+                    if(correctInput) correctInput.closest('label').classList.add('correct');
+
+                    feed.innerHTML = `
+                        <span style="color:var(--error)">✖ Ошибка.</span>
+                        <span class="goto-link" onclick="scrollToAnchor('${q.anchor}')">Показать ответ в тексте ⬆</span>
+                    `;
+                    fileContent += `${idx+1}. ${q.q}\n   [-] Ваш ответ: ${userText}\n   [!] Правильный: ${q.opts[q.correct]}\n\n`;
+                }
+            });
+
+            fileContent += `--------------------------------\nИТОГОВЫЙ РЕЗУЛЬТАТ: ${score} из ${data.questions.length}`;
+
+            // Download logic
+            const blob = new Blob([fileContent], { type: "text/plain;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `GeoSkill_${state.lname}_${data.title}.txt`;
+            link.click();
+
+            alert(`Тест завершен. Ваш результат: ${score} из ${data.questions.length}.\nРезультаты сохранены в файл.`);
+        }
+    </script>
+</body>
+</html>
